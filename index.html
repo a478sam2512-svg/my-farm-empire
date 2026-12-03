@@ -131,5 +131,55 @@ data.lastDaily=today;data.coins+=100;save();alert('🎁 Получено 100 м�
 }
 render();
 </script>
+  
+<script>
+const SUPABASE_URL = "https://qmxnfhshmwvbxhpcdtin.supabase.co";
+const SUPABASE_KEY = "sb_publishable_1uVPmWYvth8WcExzU6_NNQ_wDWkZqFX";
+
+const tg = window.Telegram?.WebApp;
+
+if (tg) {
+  tg.ready();
+  tg.expand();
+}
+
+async function connectFarm() {
+  if (!tg || !tg.initData) {
+    console.log("Открой игру через Telegram");
+    return;
+  }
+
+  try {
+    const response = await fetch(
+      `${SUPABASE_URL}/functions/v1/telegram-auth-v2`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "apikey": SUPABASE_KEY
+        },
+        body: JSON.stringify({
+          initData: tg.initData
+        })
+      }
+    );
+
+    const result = await response.json();
+    console.log("Авторизация:", result);
+
+    if (!response.ok) {
+      console.error("Ошибка авторизации:", result);
+      return;
+    }
+
+    console.log("Игрок подключён:", result.player);
+  } catch (error) {
+    console.error("Ошибка подключения:", error);
+  }
+}
+
+connectFarm();
+</script>
+
 </body>
 </html>
