@@ -169,6 +169,7 @@ async function connectFarm() {
 
     if (!response.ok) {
       console.error("Ошибка авторизации:", result);
+alert("Ошибка " + response.status + ": " + (result.message || JSON.stringify(result)));
       return;
     }
 
