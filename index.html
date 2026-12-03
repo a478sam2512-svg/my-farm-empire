@@ -145,7 +145,7 @@ if (tg) {
 }
 
 async function connectFarm() {
-  alert("Длина initData: " + (tg?.initData?.length || 0));
+  alert("Длина initData: " + (tg ? tg.initData.length : "Telegram не найден"));
   if (!tg || !tg.initData) {
     console.log("Открой игру через Telegram");
     return;
