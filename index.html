@@ -1,0 +1,134 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Моя Ферма 🌻</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#e9f8df;font-family:Arial,sans-serif;color:#31502e}
+header{background:#59bd63;color:white;text-align:center;padding:22px;border-radius:0 0 25px 25px}
+h1{margin:0;font-size:28px}
+.stats{display:flex;justify-content:space-around;gap:8px;margin:15px}
+.stat{background:white;border-radius:15px;padding:12px;text-align:center;flex:1;font-weight:bold}
+main{padding:12px;max-width:520px;margin:auto}
+h2{font-size:20px}
+.field{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.plot{background:#bd8950;border:3px solid #986d3c;border-radius:17px;min-height:105px;color:white;font-size:30px;display:flex;flex-direction:column;justify-content:center;align-items:center;cursor:pointer}
+.plot small{font-size:12px}
+button{border:0;border-radius:14px;padding:13px;background:#58b95e;color:white;font-size:15px;font-weight:bold;cursor:pointer}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.panel{background:white;border-radius:18px;padding:16px;margin-top:15px}
+.item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid #eee}
+.item button{white-space:nowrap}
+footer{text-align:center;padding:25px;color:#71906c}
+</style>
+</head>
+<body>
+<header>
+<h1>🌻 Моя Ферма</h1>
+<p>Построй свою бизнес-империю!</p>
+</header>
+<div class="stats">
+<div class="stat">🪙 <span id="coins">100</span><br><small>Монеты</small></div>
+<div class="stat">⭐ <span id="level">1</span><br><small>Уровень</small></div>
+<div class="stat">🌾 <span id="harvest">0</span><br><small>Урожай</small></div>
+</div>
+<main>
+<h2>🚜 Твои поля</h2>
+<div class="field" id="field"></div>
+<div class="actions">
+<button onclick="plant()">🌱 Посадить</button>
+<button onclick="harvestAll()">🌾 Собрать всё</button>
+</div>
+<div class="panel">
+<h2>🐔 Твоя ферма</h2>
+<div class="item"><span>🐔 Курица: <b id="chickens">0</b></span><button onclick="buyAnimal('chicken')">Купить · 50 🪙</button></div>
+<div class="item"><span>🐮 Корова: <b id="cows">0</b></span><button onclick="buyAnimal('cow')">Купить · 150 🪙</button></div>
+<div class="item"><span>🐑 Овца: <b id="sheep">0</b></span><button onclick="buyAnimal('sheep')">Купить · 250 🪙</button></div>
+</div>
+<div class="panel">
+<h2>🏪 Магазин</h2>
+<div class="item"><span>🌱 Семена · 10 🪙</span><button onclick="buySeeds()">Купить</button></div>
+<div class="item"><span>⚡ Ускорение · 75 🪙</span><button onclick="speedUp()">Купить</button></div>
+<div class="item"><span>🏡 Новое поле · 200 🪙</span><button onclick="expand()">Купить</button></div>
+</div>
+<div class="panel">
+<h2>🎁 Ежедневный подарок</h2>
+<p>Заходи каждый день и получай монеты!</p>
+<button onclick="daily()">Забрать 100 🪙</button>
+</div>
+</main>
+<footer>🌻 Моя Ферма · Развивай свою империю!</footer>
+<script>
+let data=JSON.parse(localStorage.getItem('farmSave')||'null')||{
+coins:100,level:1,harvest:0,seeds:6,
+chickens:0,cows:0,sheep:0,plots:Array(6).fill(0),
+lastDaily:''
+};
+function save(){
+localStorage.setItem('farmSave',JSON.stringify(data));
+render();
+}
+function render(){
+document.getElementById('coins').textContent=data.coins;
+document.getElementById('level').textContent=data.level;
+document.getElementById('harvest').textContent=data.harvest;
+document.getElementById('chickens').textContent=data.chickens;
+document.getElementById('cows').textContent=data.cows;
+document.getElementById('sheep').textContent=data.sheep;
+document.getElementById('field').innerHTML=data.plots.map((p,i)=>
+`<div class="plot" onclick="collect(${i})">${p===0?'🟫':p===1?'🌱':'🌾'}<small>${p===0?'Пусто':p===1?'Растёт':'Готово!'}</small></div>`
+).join('');
+}
+function plant(){
+let i=data.plots.indexOf(0);
+if(i<0)return alert('Все поля заняты! Собери урожай.');
+if(data.seeds<=0)return alert('Нет семян! Купи их в магазине.');
+data.seeds--;data.plots[i]=1;save();
+}
+function collect(i){
+if(data.plots[i]===0)return alert('Сначала посади семена!');
+if(data.plots[i]===1){data.plots[i]=2;save();return alert('Урожай вырос! Нажми ещё раз, чтобы собрать.');}
+data.plots[i]=0;data.harvest++;data.coins+=25;checkLevel();save();
+}
+function harvestAll(){
+let count=data.plots.filter(p=>p===2).length;
+if(!count)return alert('Пока нет готового урожая!');
+data.plots=data.plots.map(p=>p===2?0:p);
+data.harvest+=count;data.coins+=count*25;checkLevel();save();
+}
+function checkLevel(){
+let next=Math.floor(data.harvest/10)+1;
+if(next>data.level){data.level=next;alert('🎉 Новый уровень: '+next+'!');}
+}
+function buySeeds(){
+if(data.coins<10)return alert('Не хватает монет!');
+data.coins-=10;data.seeds+=5;save();
+}
+function buyAnimal(type){
+let prices={chicken:50,cow:150,sheep:250};
+if(data.coins<prices[type])return alert('Не хватает монет!');
+data.coins-=prices[type];data[type==='chicken'?'chickens':type==='cow'?'cows':'sheep']++;save();
+}
+function speedUp(){
+let i=data.plots.indexOf(1);
+if(data.coins<75)return alert('Не хватает монет!');
+if(i<0)return alert('Нет растущих растений!');
+data.coins-=75;data.plots[i]=2;save();
+}
+function expand(){
+if(data.coins<200)return alert('Не хватает монет!');
+if(data.plots.length>=12)return alert('Все поля уже открыты!');
+data.coins-=200;data.plots.push(0,0,0);save();
+}
+function daily(){
+let today=new Date().toDateString();
+if(data.lastDaily===today)return alert('Подарок уже получен сегодня!');
+data.lastDaily=today;data.coins+=100;save();alert('🎁 Получено 100 монет!');
+}
+render();
+</script>
+</body>
+</html>
