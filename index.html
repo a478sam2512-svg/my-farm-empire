@@ -153,18 +153,18 @@ async function connectFarm() {
 
   try {
     const response = await fetch(
-      `${SUPABASE_URL}/functions/v1/telegram-auth',
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "apikey": SUPABASE_KEY
-        },
-        body: JSON.stringify({
-          initData: tg.initData
-        })
-      }
-    );
+  `$DIL0/functions/v1/telegram-auth`,
+  {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "apikey": SUPABASE_KEY
+    },
+    body: JSON.stringify({
+      initData: tg.initData
+    })
+  }
+);
 
     const result = await response.json();
     console.log("Авторизация:", result);
